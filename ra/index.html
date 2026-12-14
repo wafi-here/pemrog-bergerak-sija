@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XI TOI A — Student Data Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM & SEMANTIC TOKENS (OKLCH PERCEPTUAL COLOR SPACE)
+       ========================================================================== */
+    :root {
+      /* Typography Families */
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Fluid Typography Scale */
+      --text-display: clamp(1.5rem, 1.15rem + 1.65vw, 2.35rem);
+      --text-title: clamp(1.02rem, 0.94rem + 0.4vw, 1.25rem);
+      --text-body: clamp(0.875rem, 0.84rem + 0.16vw, 0.965rem);
+      --text-label: clamp(0.72rem, 0.69rem + 0.12vw, 0.78rem);
+      --text-micro: 0.6875rem;
+
+      /* Intentional Spatial Scale */
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.5rem;
+      --space-6: 2rem;
+      --space-7: 2.75rem;
+      --space-8: clamp(2rem, 4vw, 3.5rem);
+
+      /* Geometry & Elevation */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-pill: 999px;
+
+      /* Physics-Inspired Motion Tokens */
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0, 0, 1);
+      --duration-fast: 150ms;
+      --duration-normal: 260ms;
+      --duration-spatial: 380ms;
+    }
+
+    /* Dark Theme: Industrial Control Room */
+    :root[data-theme="dark"] {
+      --surface-canvas: oklch(0.145 0.012 255);
+      --surface-panel: oklch(0.185 0.014 255);
+      --surface-elevated: oklch(0.225 0.016 255);
+      --surface-interactive: oklch(0.255 0.018 255);
+      --surface-interactive-hover: oklch(0.295 0.02 255);
+      --surface-overlay: oklch(0.10 0.01 255 / 0.78);
+
+      --ink-primary: oklch(0.955 0.006 255);
+      --ink-secondary: oklch(0.76 0.012 255);
+      --ink-muted: oklch(0.60 0.012 255);
+      --ink-on-accent: oklch(0.16 0.02 75);
+
+      --border-hairline: oklch(0.95 0.01 255 / 0.09);
+      --border-strong: oklch(0.95 0.01 255 / 0.18);
+      --border-focus: oklch(0.80 0.16 78);
+
+      --accent-primary: oklch(0.79 0.165 78);
+      --accent-primary-hover: oklch(0.84 0.17 78);
+      --accent-subtle: oklch(0.79 0.165 78 / 0.14);
+
+      --status-success: oklch(0.74 0.15 155);
+      --status-success-subtle: oklch(0.74 0.15 155 / 0.14);
+      --status-danger: oklch(0.67 0.20 25);
+      --status-danger-hover: oklch(0.58 0.22 25);
+      --status-danger-subtle: oklch(0.67 0.20 25 / 0.14);
+
+      --grid-line: oklch(0.95 0.01 255 / 0.035);
+      --shadow-panel: 0 18px 40px -16px oklch(0.05 0.01 255 / 0.7);
+      --shadow-modal: 0 28px 64px -12px oklch(0.04 0.01 255 / 0.85);
+    }
+
+    /* Light Theme: Technical Schematic Blueprint */
+    :root[data-theme="light"] {
+      --surface-canvas: oklch(0.968 0.006 85);
+      --surface-panel: oklch(0.992 0.003 85);
+      --surface-elevated: oklch(0.945 0.008 85);
+      --surface-interactive: oklch(0.92 0.01 85);
+      --surface-interactive-hover: oklch(0.885 0.012 85);
+      --surface-overlay: oklch(0.20 0.015 255 / 0.45);
+
+      --ink-primary: oklch(0.19 0.015 255);
+      --ink-secondary: oklch(0.38 0.015 255);
+      --ink-muted: oklch(0.50 0.014 255);
+      --ink-on-accent: oklch(0.99 0.005 85);
+
+      --border-hairline: oklch(0.20 0.015 255 / 0.10);
+      --border-strong: oklch(0.20 0.015 255 / 0.22);
+      --border-focus: oklch(0.55 0.17 55);
+
+      --accent-primary: oklch(0.56 0.175 55);
+      --accent-primary-hover: oklch(0.49 0.18 55);
+      --accent-subtle: oklch(0.56 0.175 55 / 0.11);
+
+      --status-success: oklch(0.48 0.15 155);
+      --status-success-subtle: oklch(0.48 0.15 155 / 0.11);
+      --status-danger: oklch(0.54 0.21 25);
+      --status-danger-hover: oklch(0.47 0.22 25);
+      --status-danger-subtle: oklch(0.54 0.21 25 / 0.10);
+
+      --grid-line: oklch(0.20 0.015 255 / 0.045);
+      --shadow-panel: 0 12px 30px -14px oklch(0.20 0.02 255 / 0.12);
+      --shadow-modal: 0 24px 56px -12px oklch(0.15 0.02 255 / 0.25);
+    }
+
+    /* ==========================================================================
+       2. BASE RESET & ACCESSIBILITY FOUNDATIONS
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--surface-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: clip;
+      transition: background-color var(--duration-normal) var(--ease-snappy),
+                  color var(--duration-normal) var(--ease-snappy);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* High-contrast accessible focus ring */
+    :focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--surface-canvas), 0 0 0 4px var(--border-focus);
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: var(--space-4);
+      background: var(--accent-primary);
+      color: var(--ink-on-accent);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-decoration: none;
+      z-index: 100;
+      transition: top var(--duration-fast) var(--ease-snappy);
+    }
+
+    .skip-link:focus {
+      top: var(--space-4);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT & INTENTIONAL NEGATIVE SPACE
+       ========================================================================== */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-6) clamp(1rem, 3vw, 2.25rem) var(--space-8);
+    }
+
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-5);
+      padding-bottom: var(--space-5);
+      margin-bottom: var(--space-7);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .masthead__meta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-primary);
+      background: var(--accent-subtle);
+      border: 1px solid oklch(from var(--accent-primary) l c h / 0.25);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: var(--space-3);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--status-success);
+      box-shadow: 0 0 8px var(--status-success);
+    }
+
+    .masthead__title {
+      font-family: var(--font-display);
+      font-size: var(--text-display);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .masthead__subtitle {
+      margin-top: var(--space-2);
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      color: var(--ink-secondary);
+    }
+
+    .masthead__actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    /* Command Palette Trigger Pill */
+    .cmd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--surface-panel);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: var(--text-label);
+      cursor: pointer;
+      transition: border-color var(--duration-fast) var(--ease-snappy),
+                  background-color var(--duration-fast) var(--ease-snappy),
+                  transform var(--duration-fast) var(--ease-spring);
+    }
+
+    .cmd-trigger:hover {
+      border-color: var(--accent-primary);
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+    }
+
+    .cmd-trigger:active {
+      transform: scale(0.97);
+    }
+
+    .kbd-badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      color: var(--ink-primary);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px 6px;
+    }
+
+    /* Morphing Theme Switch */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      cursor: pointer;
+      gap: 2px;
+      transition: border-color var(--duration-fast) var(--ease-snappy);
+    }
+
+    .theme-switch:hover {
+      border-color: var(--accent-primary);
+    }
+
+    .theme-switch__thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 30px;
+      height: 28px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-primary);
+      transition: transform var(--duration-normal) var(--ease-spring);
+      z-index: 0;
+    }
+
+    :root[data-theme="light"] .theme-switch__thumb {
+      transform: translateX(32px);
+    }
+
+    .theme-switch__icon {
+      position: relative;
+      z-index: 1;
+      width: 30px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-secondary);
+      transition: color var(--duration-fast) var(--ease-snappy);
+    }
+
+    :root[data-theme="dark"] .theme-switch__icon--dark,
+    :root[data-theme="light"] .theme-switch__icon--light {
+      color: var(--ink-on-accent);
+    }
+
+    /* Asymmetric Workbench Grid */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .workbench {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.25rem, 2.5vw, 1.75rem);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .panel--sticky {
+      position: sticky;
+      top: var(--space-5);
+    }
+
+    @media (max-width: 920px) {
+      .panel--sticky {
+        position: static;
+      }
+    }
+
+    .panel__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .panel__title {
+      font-family: var(--font-display);
+      font-size: var(--text-title);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .counter-pill {
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-primary);
+      background: var(--accent-subtle);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid oklch(from var(--accent-primary) l c h / 0.25);
+    }
+
+    /* ==========================================================================
+       4. COMPONENT VARIANTS: INPUTS & BUTTONS
+       ========================================================================== */
+    .field {
+      margin-bottom: var(--space-4);
+    }
+
+    .field__label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: var(--space-2);
+    }
+
+    .field__label {
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+    }
+
+    .field__hint {
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      color: var(--ink-muted);
+    }
+
+    .field__input {
+      width: 100%;
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      transition: border-color var(--duration-fast) var(--ease-snappy),
+                  background-color var(--duration-fast) var(--ease-snappy),
+                  box-shadow var(--duration-fast) var(--ease-snappy);
+    }
+
+    .field__input--mono {
+      font-family: var(--font-mono);
+      font-weight: 500;
+    }
+
+    .field__input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .field__input:hover:not(:disabled) {
+      border-color: var(--ink-muted);
+      background: var(--surface-interactive);
+    }
+
+    .field__input:focus-visible {
+      border-color: var(--border-focus);
+      background: var(--surface-interactive);
+    }
+
+    .field__input[aria-invalid="true"] {
+      border-color: var(--status-danger);
+      background: var(--status-danger-subtle);
+    }
+
+    .field__input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .field__error {
+      display: none;
+      margin-top: 6px;
+      font-size: var(--text-label);
+      color: var(--status-danger);
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field__error.is-visible {
+      display: flex;
+    }
+
+    /* Progressive Disclosure Drawer (<details>) */
+    .disclosure {
+      margin-bottom: var(--space-5);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+    }
+
+    .disclosure__summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      transition: color var(--duration-fast) var(--ease-snappy);
+    }
+
+    .disclosure__summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .disclosure__summary:hover {
+      color: var(--ink-primary);
+    }
+
+    .disclosure__chevron {
+      transition: transform var(--duration-normal) var(--ease-spring);
+    }
+
+    .disclosure[open] .disclosure__chevron {
+      transform: rotate(180deg);
+    }
+
+    .disclosure__body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border-hairline);
+      padding-top: var(--space-3);
+    }
+
+    /* Button System & Tactile Feedback */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      border: 1px solid transparent;
+      user-select: none;
+      transition: background-color var(--duration-fast) var(--ease-snappy),
+                  border-color var(--duration-fast) var(--ease-snappy),
+                  color var(--duration-fast) var(--ease-snappy),
+                  transform var(--duration-fast) var(--ease-spring);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97) translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn--full {
+      width: 100%;
+    }
+
+    .btn--sm {
+      padding: 6px 10px;
+      font-size: var(--text-micro);
+    }
+
+    .btn--primary {
+      background: var(--accent-primary);
+      color: var(--ink-on-accent);
+    }
+
+    .btn--primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+    }
+
+    /* Optical alignment: directional arrow nudged slightly right */
+    .btn__icon-optical-right {
+      display: inline-flex;
+      transform: translateX(1px);
+      transition: transform var(--duration-fast) var(--ease-spring);
+    }
+
+    .btn--primary:hover .btn__icon-optical-right {
+      transform: translateX(3px);
+    }
+
+    .btn--secondary {
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--surface-interactive-hover);
+      border-color: var(--ink-muted);
+    }
+
+    .btn--danger {
+      background: var(--status-danger-subtle);
+      color: var(--status-danger);
+      border-color: oklch(from var(--status-danger) l c h / 0.32);
+    }
+
+    .btn--danger:hover:not(:disabled) {
+      background: var(--status-danger);
+      color: oklch(0.99 0 0);
+      border-color: var(--status-danger);
+    }
+
+    /* ==========================================================================
+       5. LEDGER TOOLBAR, SKELETON LOADERS & DYNAMIC TABLE
+       ========================================================================== */
+    .ledger-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 220px;
+    }
+
+    .search-box__icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-box__input {
+      padding-left: 36px;
+      padding-right: 12px;
+      height: 40px;
+      font-size: var(--text-label);
+    }
+
+    .storage-tools {
+      margin-bottom: var(--space-4);
+    }
+
+    .storage-tools__grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .table-container {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      background: var(--surface-elevated);
+    }
+
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      table-layout: fixed;
+    }
+
+    .ledger-table th {
+      background: var(--surface-interactive);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .ledger-table td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .ledger-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ledger-row {
+      cursor: pointer;
+      transition: background-color var(--duration-fast) var(--ease-snappy);
+    }
+
+    .ledger-row:hover {
+      background: var(--surface-interactive);
+    }
+
+    .col-no { width: 58px; }
+    .col-nama { width: auto; }
+    .col-kelas { width: 124px; }
+    .col-aksi { width: 132px; text-align: right; }
+
+    .cell-index {
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    /* Dynamic Content Handling: Safe wrapping/truncation for ultra-long names */
+    .student-identity {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .student-identity__name {
+      font-weight: 600;
+      color: var(--ink-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-identity__note {
+      font-size: var(--text-micro);
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .class-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      font-weight: 600;
+      color: var(--accent-primary);
+      background: var(--accent-subtle);
+      border: 1px solid oklch(from var(--accent-primary) l c h / 0.25);
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    /* Animated Skeleton Placeholders */
+    .skeleton-bar {
+      height: 14px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(
+        90deg,
+        var(--surface-interactive) 25%,
+        var(--surface-interactive-hover) 50%,
+        var(--surface-interactive) 75%
+      );
+      background-size: 200% 100%;
+      animation: skeletonShimmer 1.2s infinite linear;
+    }
+
+    @keyframes skeletonShimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* Resilient Empty State */
+    .empty-card {
+      padding: var(--space-7) var(--space-5);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .empty-card__illustration {
+      color: var(--accent-primary);
+      opacity: 0.85;
+      margin-bottom: var(--space-1);
+    }
+
+    .empty-card__title {
+      font-family: var(--font-display);
+      font-size: var(--text-title);
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .empty-card__desc {
+      max-width: 40ch;
+      font-size: var(--text-label);
+      color: var(--ink-secondary);
+    }
+
+    .empty-card__actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .ledger-footer {
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .storage-key-tag {
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       6. SPATIAL CONTINUITY INSPECTOR & COMMAND PALETTE MODALS
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--surface-overlay);
+      backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: var(--space-4);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--duration-normal) var(--ease-snappy);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface-panel);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+      transform-origin: center center;
+      transition: transform var(--duration-spatial) var(--ease-spring),
+                  opacity var(--duration-normal) var(--ease-snappy);
+    }
+
+    .modal-card__header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-card__body {
+      padding: var(--space-5);
+    }
+
+    .modal-card__footer {
+      padding: var(--space-4) var(--space-5);
+      background: var(--surface-elevated);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+    }
+
+    /* Command Palette (Cmd+K / Ctrl+K) */
+    .palette-card {
+      max-width: 540px;
+      align-self: start;
+      margin-top: min(12vh, 96px);
+    }
+
+    .palette-search {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 16px 20px;
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 1rem;
+    }
+
+    .palette-search:focus-visible {
+      box-shadow: none;
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .palette-list {
+      list-style: none;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: var(--space-2);
+    }
+
+    .palette-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: var(--text-label);
+      color: var(--ink-secondary);
+      transition: background-color var(--duration-fast) var(--ease-snappy),
+                  color var(--duration-fast) var(--ease-snappy);
+    }
+
+    .palette-item.is-active,
+    .palette-item:hover {
+      background: var(--accent-subtle);
+      color: var(--ink-primary);
+    }
+
+    .palette-item__group {
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      color: var(--accent-primary);
+    }
+
+    /* Toast Feedback Banner */
+    .toast {
+      position: fixed;
+      bottom: var(--space-5);
+      right: var(--space-5);
+      background: var(--surface-elevated);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent-primary);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-family: var(--font-mono);
+      font-size: var(--text-label);
+      box-shadow: var(--shadow-modal);
+      z-index: 80;
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform var(--duration-normal) var(--ease-spring),
+                  opacity var(--duration-normal) var(--ease-snappy);
+    }
+
+    .toast.is-visible {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       7. REDUCED MOTION SUPPORT (A11Y BY DEFAULT)
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .btn:active:not(:disabled),
+      .cmd-trigger:active {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+
+  <!-- Screen Reader Live Announcer -->
+  <div id="a11yAnnouncer" class="sr-only" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <header class="masthead">
+      <div>
+        <div class="masthead__meta">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>LOCALSTORAGE ENGINE // AKTIF</span>
+        </div>
+        <h1 class="masthead__title">XI TOI A — Data Ledger</h1>
+        <p class="masthead__subtitle">Teknik Otomasi Industri &bull; Penyimpanan Lokal Peramban</p>
+      </div>
+
+      <div class="masthead__actions">
+        <button type="button" id="openCmdBtn" class="cmd-trigger" aria-label="Buka Command Palette">
+          <span>Aksi Cepat</span>
+          <kbd class="kbd-badge">Ctrl+K</kbd>
+        </button>
+
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="theme-switch"
+          role="switch"
+          aria-checked="true"
+          aria-label="Ganti tema gelap atau terang"
+        >
+          <span class="theme-switch__thumb" aria-hidden="true"></span>
+          <span class="theme-switch__icon theme-switch__icon--dark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+          <span class="theme-switch__icon theme-switch__icon--light" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="workbench">
+      <!-- Panel 1: Student Entry Console -->
+      <section class="panel panel--sticky" aria-labelledby="formHeading">
+        <div class="panel__header">
+          <h2 id="formHeading" class="panel__title">Input Entri Siswa</h2>
+          <span class="kbd-badge">XI TOI A</span>
+        </div>
+
+        <form id="studentForm" novalidate>
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="nama">Nama Lengkap</label>
+              <span class="field__hint">Wajib</span>
+            </div>
+            <input
+              type="text"
+              id="nama"
+              name="nama"
+              class="field__input"
+              placeholder="Contoh: Raditya Pratama"
+              autocomplete="off"
+              aria-describedby="namaError"
+              required
+            >
+            <p id="namaError" class="field__error" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="kelas">Kelas</label>
+              <span class="field__hint">Default: XI TOI A</span>
+            </div>
+            <input
+              type="text"
+              id="kelas"
+              name="kelas"
+              class="field__input field__input--mono"
+              value="XI TOI A"
+              placeholder="XI TOI A"
+              autocomplete="off"
+              aria-describedby="kelasError"
+              required
+            >
+            <p id="kelasError" class="field__error" role="alert"></p>
+          </div>
+
+          <!-- Progressive Disclosure: Optional Fields -->
+          <details class="disclosure" id="extraFieldsDisclosure">
+            <summary class="disclosure__summary">
+              <span>+ Detail Opsional (No. Absen &amp; Catatan)</span>
+              <svg class="disclosure__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+            <div class="disclosure__body">
+              <div class="field">
+                <div class="field__label-row">
+                  <label class="field__label" for="absen">No. Absen</label>
+                  <span class="field__hint">1–45</span>
+                </div>
+                <input
+                  type="number"
+                  id="absen"
+                  name="absen"
+                  min="1"
+                  max="60"
+                  class="field__input field__input--mono"
+                  placeholder="01"
+                >
+              </div>
+              <div class="field" style="margin-bottom: 0;">
+                <div class="field__label-row">
+                  <label class="field__label" for="catatan">Catatan / Kelompok Praktikum</label>
+                </div>
+                <input
+                  type="text"
+                  id="catatan"
+                  name="catatan"
+                  class="field__input"
+                  placeholder="Contoh: Meja PLC 02"
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+          </details>
+
+          <button type="submit" class="btn btn--primary btn--full">
+            <span>Simpan ke LocalStorage</span>
+            <span class="btn__icon-optical-right" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+            </span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Panel 2: LocalStorage Ledger Table -->
+      <section class="panel" aria-labelledby="ledgerHeading">
+        <div class="panel__header">
+          <h2 id="ledgerHeading" class="panel__title">Daftar Data Tersimpan</h2>
+          <span id="recordCount" class="counter-pill">0 Entri</span>
+        </div>
+
+        <div class="ledger-controls">
+          <div class="search-box">
+            <svg class="search-box__icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="field__input search-box__input"
+              placeholder="Cari nama siswa atau catatan..."
+              aria-label="Cari data siswa"
+            >
+          </div>
+        </div>
+
+        <!-- Progressive Disclosure: Storage Backup Utilities -->
+        <details class="disclosure storage-tools">
+          <summary class="disclosure__summary">
+            <span>Alat Penyimpanan &amp; Cadangan JSON</span>
+            <svg class="disclosure__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </summary>
+          <div class="disclosure__body">
+            <div class="storage-tools__grid">
+              <button type="button" id="seedSampleBtn" class="btn btn--secondary btn--sm">Isi 3 Contoh XI TOI A</button>
+              <button type="button" id="exportJsonBtn" class="btn btn--secondary btn--sm">Ekspor JSON</button>
+              <button type="button" id="importJsonBtn" class="btn btn--secondary btn--sm">Impor JSON</button>
+              <input type="file" id="importFileInput" accept="application/json" class="sr-only">
+            </div>
+          </div>
+        </details>
+
+        <div class="table-container" id="tableRegion">
+          <table class="ledger-table" aria-describedby="ledgerHeading">
+            <thead>
+              <tr>
+                <th scope="col" class="col-no">No</th>
+                <th scope="col" class="col-nama">Nama Siswa</th>
+                <th scope="col" class="col-kelas">Kelas</th>
+                <th scope="col" class="col-aksi">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <!-- Diisi oleh app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ledger-footer">
+          <span class="storage-key-tag">Key: localStorage["xi_toi_a_students"]</span>
+          <button type="button" id="clearAllBtn" class="btn btn--danger btn--sm" disabled>
+            Hapus Semua Data
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Spatial Continuity Detail & Quick-Edit Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div id="detailModalCard" class="modal-card">
+      <div class="modal-card__header">
+        <h3 id="detailModalTitle" class="panel__title">Detail &amp; Edit Siswa</h3>
+        <button type="button" id="closeDetailBtn" class="btn btn--secondary btn--sm" aria-label="Tutup detail">Esc</button>
+      </div>
+      <form id="editStudentForm" novalidate>
+        <div class="modal-card__body">
+          <input type="hidden" id="editIndex">
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="editNama">Nama Lengkap</label>
+            </div>
+            <input type="text" id="editNama" class="field__input" required>
+            <p id="editNamaError" class="field__error" role="alert"></p>
+          </div>
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="editKelas">Kelas</label>
+            </div>
+            <input type="text" id="editKelas" class="field__input field__input--mono" required>
+          </div>
+          <div class="field">
+            <div class="field__label-row">
+              <label class="field__label" for="editAbsen">No. Absen</label>
+            </div>
+            <input type="number" id="editAbsen" min="1" max="60" class="field__input field__input--mono">
+          </div>
+          <div class="field" style="margin-bottom: 0;">
+            <div class="field__label-row">
+              <label class="field__label" for="editCatatan">Catatan / Kelompok Praktikum</label>
+            </div>
+            <input type="text" id="editCatatan" class="field__input">
+          </div>
+        </div>
+        <div class="modal-card__footer">
+          <button type="button" id="cancelDetailBtn" class="btn btn--secondary btn--sm">Batal</button>
+          <button type="submit" class="btn btn--primary btn--sm">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Command Palette Modal (Ctrl+K / Cmd+K) -->
+  <div id="cmdModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="modal-card palette-card">
+      <input
+        type="text"
+        id="cmdSearchInput"
+        class="palette-search"
+        placeholder="Ketik perintah atau cari nama siswa XI TOI A..."
+        autocomplete="off"
+        aria-label="Cari perintah atau siswa"
+      >
+      <ul id="cmdList" class="palette-list" role="listbox"></ul>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast Notification -->
+  <div id="toastBanner" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
